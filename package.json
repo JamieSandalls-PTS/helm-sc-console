@@ -10,7 +10,7 @@
     "sim": "electron . --sim",
     "build:voice": "node scripts/build-voice.js",
     "test": "node test/run.js",
-    "package": "node scripts/build-voice.js && electron-packager . Helm --platform=win32 --arch=x64 --out=dist-hud --overwrite --ignore=\"^/(dist|test|scripts)\""
+    "package": "node scripts/build-voice.js && electron-packager . Helm --platform=win32 --arch=x64 --out=dist-hud --overwrite --ignore=\"^/(dist|test|scripts|docs|\\.git)\""
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.12.0",

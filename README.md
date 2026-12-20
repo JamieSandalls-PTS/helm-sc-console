@@ -46,12 +46,27 @@ It talks to the game through Star Citizen's own **Game Telemetry API**, on your 
 
 ## What you need
 
-- Windows 10 or 11
+- Windows 10 or 11 (64-bit)
 - Star Citizen 5.0 or later (the version with the Game Telemetry setting)
-- [Node.js](https://nodejs.org) 20 or later, to build the app
 - A microphone, for voice control
 
 ## Install
+
+1. Download **Helm-0.1.0-win-x64.zip** from the
+   [latest release](https://github.com/JamieSandalls-PTS/helm-sc-console/releases/latest)
+   (about 230 MB).
+2. Unzip it anywhere, for example your Documents folder.
+3. Open the `Helm-win32-x64` folder and run **Helm.exe**.
+
+Helm is not code-signed, so the first time Windows may show "Windows protected your PC".
+Click **More info**, then **Run anyway**.
+
+There is nothing to install and nothing is added to Windows. To remove Helm, delete the
+folder and `%APPDATA%\Helm`.
+
+### Build it yourself instead
+
+You need [Node.js](https://nodejs.org) 20 or later.
 
 ```
 git clone https://github.com/JamieSandalls-PTS/helm-sc-console.git
@@ -60,10 +75,8 @@ npm install
 npm run package
 ```
 
-Then run `dist-hud\Helm-win32-x64\Helm.exe`. You can move that `Helm-win32-x64` folder
-anywhere you like.
-
-To run straight from the source instead: `npm run build:voice`, then `npm start`.
+Then run `dist-hud\Helm-win32-x64\Helm.exe`. To run straight from the source instead:
+`npm run build:voice`, then `npm start`.
 
 ## Set up Star Citizen
 
