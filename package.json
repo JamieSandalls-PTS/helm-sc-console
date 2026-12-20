@@ -1,0 +1,24 @@
+{
+  "name": "helm-ship-console",
+  "productName": "Helm",
+  "version": "0.1.0",
+  "description": "Unofficial ship console and push-to-talk voice control for Star Citizen (Game Telemetry API)",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "sim": "electron . --sim",
+    "build:voice": "node scripts/build-voice.js",
+    "test": "node test/run.js",
+    "package": "node scripts/build-voice.js && electron-packager . Helm --platform=win32 --arch=x64 --out=dist-hud --overwrite --ignore=\"^/(dist|test|scripts)\""
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.12.0",
+    "@grpc/proto-loader": "^0.7.13",
+    "@huggingface/transformers": "^4.3.2"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.0",
+    "electron": "^33.0.0"
+  }
+}

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dist-hud/
+build/
+hud-live.png
+*.log

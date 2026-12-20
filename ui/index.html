@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' mediastream:">
+<title>Helm</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">HELM<span>unofficial ship console</span></div>
+  <div class="ship-id">
+    <div id="shipName" class="ship-name">No ship</div>
+    <div id="shipSub" class="ship-sub"></div>
+  </div>
+  <div id="sitChip" class="chip sit" hidden></div>
+  <div class="top-right">
+    <div id="where" class="where"></div>
+    <div id="lawChip" class="chip" hidden></div>
+    <div id="armChip" class="chip on" hidden>Armistice</div>
+    <div id="conn" class="pill off"><i></i><span id="connText">Not connected</span></div>
+    <button id="voiceCfgBtn" class="ghost" title="Talk key, speech engine and microphone">Settings</button>
+    <button id="disconnectBtn" class="ghost" hidden>Disconnect</button>
+  </div>
+</header>
+
+<!-- Connection -->
+<div id="connectPanel" class="connect">
+  <div class="connect-box panel">
+    <h1>Connect to your ship</h1>
+    <p id="connectMsg" class="connect-msg"></p>
+    <div class="form">
+      <label>Game Telemetry Passphrase
+        <input id="passphrase" type="password" autocomplete="off" spellcheck="false" placeholder="Paste from the game options">
+      </label>
+      <label>Address
+        <input id="address" type="text" spellcheck="false">
+      </label>
+      <div class="form-row">
+        <button id="connectBtn" class="primary">Connect</button>
+        <button id="simBtn" class="ghost">Try with the built-in simulator</button>
+      </div>
+    </div>
+    <ol class="steps">
+      <li>In Star Citizen open <b>Options &rsaquo; Comms, FOIP, VR &amp; Head Tracking</b> and scroll to the end.</li>
+      <li>Set <b>Game Telemetry</b> to <b>Yes</b>, and <b>Game Telemetry Actions</b> to <b>Yes</b> so Helm can press ship controls.</li>
+      <li>Click <b>Game Telemetry Passphrase</b> to copy it, then paste it above.</li>
+    </ol>
+  </div>
+</div>
+
+<main id="dash" class="hud" hidden>
+  <!-- Telemetry. Panels marked "ship" only show while you are aboard a vehicle. -->
+  <section id="shipArea" class="tele">
+    <div class="strip ship">
+      <div class="ro"><div class="k">Speed</div><div class="v"><span id="speed">0</span><small>m/s</small></div><div class="s" id="speedSub">&nbsp;</div></div>
+      <div class="ro"><div class="k">Heading</div><div class="v"><span id="heading">000</span><small>&deg;</small></div><div class="s" id="headingSub">&nbsp;</div></div>
+      <div class="ro"><div class="k">Altitude</div><div class="v"><span id="altitude">&ndash;</span><small>m</small></div><div class="s" id="altSub">&nbsp;</div></div>
+      <div class="ro"><div class="k">Vertical speed</div><div class="v"><span id="vs">0</span><small>m/s</small></div><div class="s" id="vsSub">&nbsp;</div></div>
+      <div class="ro"><div class="k">G-force</div><div class="v"><span id="gforce">&ndash;</span><small>G</small></div><div class="s" id="gSub">&nbsp;</div></div>
+      <div class="ro mode"><div class="k">Master mode</div><div class="v"><span id="mode">&ndash;</span></div><div class="s" id="modeSub">&nbsp;</div></div>
+      <div class="ro mode"><div class="k">Operator mode</div><div class="v"><span id="opMode">&ndash;</span></div><div class="s" id="opSub">&nbsp;</div></div>
+    </div>
+
+    <div class="panel c4 ship">
+      <h2>Reserves</h2>
+      <div class="bars">
+        <div class="bar"><label>Hydrogen fuel</label><div class="track"><i id="bHydrogen"></i></div><output id="tHydrogen"></output></div>
+        <div class="bar"><label>Quantum fuel</label><div class="track"><i id="bQuantum"></i></div><output id="tQuantum"></output></div>
+        <div class="bar"><label>Boost reserve</label><div class="track"><i id="bBoost"></i></div><output id="tBoost"></output></div>
+        <div class="bar"><label>Boost output</label><div class="track"><i id="bBoostOut"></i></div><output id="tBoostOut"></output></div>
+        <div class="bar"><label>Hull</label><div class="track"><i id="bHull"></i></div><output id="tHull"></output></div>
+        <div class="bar"><label>Shields</label><div class="track"><i id="bShield"></i></div><output id="tShield"></output></div>
+      </div>
+    </div>
+    <div class="panel c2 shields ship">
+      <h2>Shield faces</h2>
+      <svg id="shieldSvg" viewBox="0 0 120 120" aria-label="Shield faces"></svg>
+    </div>
+    <div class="panel c3 ship">
+      <h2>Ship state</h2>
+      <div id="stateGrid" class="kv"></div>
+    </div>
+    <div class="panel c3 ship">
+      <h2>Quantum drive</h2>
+      <div class="bars">
+        <div class="bar"><label>Spool</label><div class="track"><i id="bSpool"></i></div><output id="tSpool"></output></div>
+        <div class="bar"><label>Calibration</label><div class="track"><i id="bCalib"></i></div><output id="tCalib"></output></div>
+      </div>
+      <div id="qtGrid" class="kv"></div>
+    </div>
+
+    <div class="panel c3 ship">
+      <h2>Power</h2>
+      <div id="powerGrid" class="lamps g3"></div>
+    </div>
+    <div class="panel c3 ship">
+      <h2>Warning panel</h2>
+      <div id="annGrid" class="lamps g5"></div>
+    </div>
+    <div class="panel c6 ship">
+      <h2>Flight assists</h2>
+      <div id="ifcsGrid" class="lamps g6"></div>
+      <h3>Flight options</h3>
+      <div id="optGrid" class="lamps g6"></div>
+    </div>
+
+    <div class="panel c4 fill ship">
+      <h2>Weapons <span id="weaponPreset" class="h2-note"></span></h2>
+      <div id="weaponList" class="list"></div>
+      <h3>Weapon settings</h3>
+      <div id="wsetGrid" class="lamps g4"></div>
+    </div>
+    <div class="panel c4 fill person">
+      <h2>Pilot <span id="pilotName" class="h2-note"></span></h2>
+      <div class="bars">
+        <div class="bar"><label>Health</label><div class="track"><i id="bHealth"></i></div><output id="tHealth"></output></div>
+        <div class="bar"><label>Oxygen</label><div class="track"><i id="bOxygen"></i></div><output id="tOxygen"></output></div>
+        <div class="bar"><label>Hunger</label><div class="track"><i id="bHunger"></i></div><output id="tHunger"></output></div>
+        <div class="bar"><label>Thirst</label><div class="track"><i id="bThirst"></i></div><output id="tThirst"></output></div>
+      </div>
+      <div id="pilotGrid" class="kv cols2"></div>
+    </div>
+    <div class="panel c4 fill person">
+      <h2>Surroundings &amp; game</h2>
+      <div id="worldGrid" class="kv"></div>
+      <div id="contractCard" hidden>
+        <h3>Tracked contract</h3>
+        <div id="contract" class="contract"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Controls -->
+  <section class="ctl panel">
+    <div class="actions-head">
+      <h2>Controls <span id="actionCount" class="h2-note"></span></h2>
+      <span class="legend">Click a button, or press the talk key and say the phrase beside it</span>
+      <input id="search" type="search" placeholder="Find a control" spellcheck="false">
+    </div>
+    <div id="tabs" class="tabs"></div>
+    <div id="actionList" class="action-grid"></div>
+  </section>
+
+  <!-- Voice and log -->
+  <footer class="voicebar">
+    <div class="panel voice">
+      <button id="mic" class="mic" title="Record one command">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <div class="voice-body">
+        <div id="voiceTitle" class="voice-title">Voice control</div>
+        <div id="voiceHint" class="voice-hint"></div>
+        <div class="meter"><i id="meter"></i></div>
+      </div>
+      <div class="talkkey"><span>Talk key</span><code id="hotkeyChip"></code></div>
+    </div>
+    <div class="panel log">
+      <h2>Log</h2>
+      <div id="logList" class="log-list"><div class="empty">Nothing sent yet.</div></div>
+    </div>
+  </footer>
+</main>
+
+<!-- Settings -->
+<div id="voiceCfg" class="modal" hidden>
+  <div class="panel cfg">
+    <div class="cfg-head"><h2>Settings</h2><button id="cfgClose" class="ghost small">Close</button></div>
+    <div class="cfg-row"><span>Talk key (works while the game has focus)</span>
+      <span><code id="hotkeyText"></code> <button id="hotkeyBtn" class="ghost small">Change</button></span></div>
+    <div class="cfg-note">Click Change, then press a key or a mouse button (middle, back or forward).</div>
+    <div id="hotkeyWarn" class="warn" hidden>That key or button could not be registered. Another program may be using it.</div>
+    <div class="cfg-row"><span>Speak confirmations</span><input id="speak" type="checkbox"></div>
+    <div class="cfg-row"><span>Speech engine</span><select id="engineSelect"><option value="whisper">Whisper (more accurate)</option><option value="windows">Windows speech (lightest)</option></select></div>
+    <div class="cfg-row" id="micRow"><span>Microphone</span><select id="micSelect"></select></div>
+    <div class="cfg-row"><span><span id="thrLabel"></span> <b id="thrText"></b></span><input id="threshold" type="range" min="0.6" max="0.95" step="0.05"></div>
+    <div class="cfg-note" id="engineNote"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
